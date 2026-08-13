@@ -2,6 +2,7 @@ const express = require('express')
 require('dotenv').config();
 const authRoutes = require('./src/routes/auth.route');
 const conversationRoutes = require('./src/routes/conversation.route')
+const messageRoutes = require('./src/routes/message.route')
 const errorHandler = require('./src/middlewares/errorHandler');
 const authMiddleware = require('./src/middlewares/auth.middleware');
 
@@ -21,14 +22,16 @@ app.get('/health', (req, res) => {
     });
 });
 
-// Routes
+// Routes.
+
 app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/conversations',authMiddleware, conversationRoutes);
+app.use('/api/v1/messages',authMiddleware, messageRoutes);
 
 // 404 handler
 app.use((req, res) => {
     res.status(404).json({
-        success: false,
+        success: false, 
         message: 'Route not found'
     });
 });
