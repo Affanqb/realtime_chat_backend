@@ -1,7 +1,9 @@
 const express = require('express')
 require('dotenv').config();
 const authRoutes = require('./src/routes/auth.route');
+const conversationRoutes = require('./src/routes/conversation.route')
 const errorHandler = require('./src/middlewares/errorHandler');
+const authMiddleware = require('./src/middlewares/auth.middleware');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -21,6 +23,7 @@ app.get('/health', (req, res) => {
 
 // Routes
 app.use('/api/v1/auth', authRoutes);
+app.use('/api/v1/conversations',authMiddleware, conversationRoutes);
 
 // 404 handler
 app.use((req, res) => {
