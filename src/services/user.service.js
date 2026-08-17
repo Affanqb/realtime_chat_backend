@@ -1,7 +1,13 @@
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
-
+const redisRepository = require('../repositories/redis.repository')
 const userRepository = require('../repositories/user.repository');
+const USER_CACHE_TTL = 300;  
+
+
+function userCacheKey(userId) {
+    return `user:${userId}`;
+}
 
 
 async function signup(name, email, password) {
@@ -53,7 +59,53 @@ async function signup(name, email, password) {
     };
 }
 
+async function getUserById(userId) {
 
+    const cacheKey =
+        userCacheKey(userId);
+
+
+  
+
+    const cachedUser =
+        await redisRepository.getValue(cacheKey);
+
+
+    if (cachedUser) {
+
+        console.log('🟢 Redis CACHE HIT');
+
+        return cachedUser;
+    }
+
+
+    console.log('🔴 Redis CACHE MISS');
+
+
+ 
+
+    const user =
+        await userRepository.getUserById(userId);
+
+
+    if (!user) {
+        throw new Error('User not found');
+    }
+
+
+ 
+
+    await redisRepository.setValue(
+        cacheKey,
+        user,
+        USER_CACHE_TTL
+    );
+
+
+ 
+
+    return user;
+}
 async function login(email, password) {
 
     if (!email || !password) {
@@ -140,5 +192,6 @@ module.exports = {
     signup,
     login,
     generateToken,
+    getUserById,
     verifyToken
 };

@@ -46,6 +46,28 @@ const data = {user,token}
         }
     }
 
+
+        async function userById(req, res, next) {
+        try {
+     const id = req.user.id;
+
+            
+
+            const  user = await authService.getUserById(id);
+
+             
+             
+                        return successResponse(res,200,"Data Fetched Successfully",user)
+
+        } catch (error) {
+            if (error.message === 'Invalid credentials') {
+             
+            return errorResponse(res,401,'Invalid Credentials')
+            }
+            next(error);
+        }
+    }
+
     async function verify(req, res) {
         // This will be called with auth middleware
         const user = await req.user;
@@ -55,4 +77,4 @@ const data = {user,token}
     
 }
 
-module.exports = {signup, login,verify};
+module.exports = {signup, login,verify,userById};
